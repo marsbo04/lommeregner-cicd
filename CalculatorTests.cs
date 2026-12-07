@@ -35,5 +35,13 @@ public class CalculatorTests {
     public void Add_ForskelligeTal_ReturnererKorrektSum(int a, int b, int forventet)     
     {         
         Assert.Equal(forventet, _calculator.Add(a, b));     
-    } 
+    }
+    [Theory]
+    [InlineData(10, 4, 6)]
+    [InlineData(3, 8, -5)]
+    [InlineData(-2, -2, 0)] 
+    public void Subtract_ForskelligeTal_ReturnererKorrektDifferens(int a, int b, int forventet) 
+    { 
+        Assert.Equal(forventet, _calculator.Subtract(a, b)); 
+    }
 } 

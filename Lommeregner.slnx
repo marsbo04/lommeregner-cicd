@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Lommeregner/Lommeregner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="CalculatorTests.cs" />
+  </Folder>
+</Solution>

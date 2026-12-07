@@ -1,0 +1,14 @@
+﻿<!--   Projektfil for konsolapplikationen.   Beskriver hvordan projektet bygges: output-type, .NET-version m.m. -->
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- Exe = konsolprogram (ikke et klassebibliotek) -->
+		<OutputType>Exe</OutputType>
+		<!-- .NET 10 er den aktuelle LTS-version (Long Term Support) -->
+		<TargetFramework>net10.0</TargetFramework>
+		<!-- Automatiske using-direktiver (System, System.IO osv.) -->
+		<ImplicitUsings>enable</ImplicitUsings>
+		<!-- Compileren advarer om mulige null-fejl -->
+		<Nullable>enable</Nullable>
+		<RootNamespace>Lommeregner</RootNamespace>
+	</PropertyGroup>
+</Project>

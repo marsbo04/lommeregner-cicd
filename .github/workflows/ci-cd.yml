@@ -1,0 +1,84 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '10.0.x'
+
+jobs:
+  build-and-test:
+    name: Byg og test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v6
+
+      - name: Installer .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Gendan NuGet-pakker
+        run: dotnet restore
+
+      - name: Byg
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Kør unit tests
+        run: dotnet test --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Gem testresultater
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: testresultater
+          path: TestResults
+
+  docker:
+    name: Byg og udgiv Docker-image
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v6
+
+      - name: Bestem image-navn
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Byg Docker-image
+        run: docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+
+      - name: Røgtest af image
+        run: |
+          RESULT=$(docker run --rm "$IMAGE:${{ github.sha }}" 2 + 3)
+          echo "Resultat fra containeren: $RESULT"
+
+          if [ "$RESULT" != "5" ]; then
+            echo "Røgtest fejlede: forventede 5"
+            exit 1
+          fi
+
+      - name: Log ind på ghcr.io
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image til ghcr.io
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
